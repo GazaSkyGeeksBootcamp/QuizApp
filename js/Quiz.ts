@@ -1,15 +1,22 @@
 import MultipleChoiceQuestion from "./models/MultipleChoiceQuestion.js";
+import Question from "./models/Question.js";
 import SingleChoiceQuestion from "./models/SingleChoiceQuestion.js";
+import Storage from "./Storage.js";
+import { Result, UserAnswers } from "./types.js";
 
 export default class Quiz {
-  constructor(storage) {
+  private _questions: Question[];
+  private _userAnswers: UserAnswers;
+  private _storage: Storage<UserAnswers>;
+  private readonly _passingScore = 70;
+
+  constructor(storage: Storage<UserAnswers>) {
     this._questions = [];
     this._userAnswers = {};
     this._storage = storage;
-    this._passingScore = 70; // 70% to pass
   }
 
-  addQuestion(question) {
+  addQuestion(question: Question) {
     this._questions.push(question);
   }
 
@@ -21,15 +28,7 @@ export default class Quiz {
     return this._userAnswers;
   }
 
-  get totalQuestions() {
-    return this._questions.length;
-  }
-
-  get passingScore() {
-    return this._passingScore;
-  }
-
-  setAnswer(questionId, answer) {
+  setAnswer(questionId: number, answer: string | string[]) {
     this._userAnswers[questionId] = answer;
     this._storage.save(this._userAnswers);
   }
@@ -43,9 +42,8 @@ export default class Quiz {
     });
   }
 
-  _calculateScore() {
+  private _calculateScore(): Result {
     let correctAnswers = 0;
-    const results = [];
 
     this._questions.forEach((question) => {
       const userAnswer = this._userAnswers[question.id];
@@ -55,17 +53,6 @@ export default class Quiz {
       if (isCorrect) {
         correctAnswers++;
       }
-
-      results.push({
-        questionId: question.id,
-        questionText: question.text,
-        userAnswer,
-        correctAnswer:
-          question instanceof MultipleChoiceQuestion
-            ? question.correctAnswers
-            : question.correctAnswer,
-        isCorrect,
-      });
     });
 
     const percentage =
@@ -78,16 +65,15 @@ export default class Quiz {
       totalQuestions: this._questions.length,
       percentage,
       passed: percentage >= this._passingScore,
-      results,
     };
   }
 
-  submit() {
-    const scoreData = this._calculateScore();
+  submit(): Result {
+    const result = this._calculateScore();
 
     this._storage.clear();
 
-    return scoreData;
+    return result;
   }
 
   loadProgress() {
@@ -96,7 +82,9 @@ export default class Quiz {
       this._userAnswers = savedAnswers;
 
       Object.keys(savedAnswers).forEach((questionId) => {
-        const question = this._questions.find((q) => q.id == questionId);
+        const question = this._questions.find(
+          (q) => Number(q.id) == Number(questionId)
+        );
         const answer = savedAnswers[questionId];
 
         if (question && answer != null) {

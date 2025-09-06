@@ -1,9 +1,11 @@
-export default class Storage {
+export default class Storage<T> {
+  private _storageKey: string;
+
   constructor(storageKey = "quizApp") {
     this._storageKey = storageKey;
   }
 
-  save(data) {
+  save(data: T) {
     try {
       const serializedData = JSON.stringify(data);
       localStorage.setItem(this._storageKey, serializedData);
@@ -14,7 +16,7 @@ export default class Storage {
     }
   }
 
-  load() {
+  load(): T | null {
     try {
       const serializedData = localStorage.getItem(this._storageKey);
       if (serializedData === null) {
@@ -33,15 +35,6 @@ export default class Storage {
       return true;
     } catch (error) {
       console.error("Error clearing localStorage:", error);
-      return false;
-    }
-  }
-
-  exists() {
-    try {
-      return localStorage.getItem(this._storageKey) !== null;
-    } catch (error) {
-      console.error("Error checking localStorage:", error);
       return false;
     }
   }

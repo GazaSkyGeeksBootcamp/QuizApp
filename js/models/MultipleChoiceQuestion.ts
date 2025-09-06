@@ -2,17 +2,22 @@ import { createQuestionElement, createOptionsContainer } from "../utils.js";
 import Question from "./Question.js";
 
 export default class MultipleChoiceQuestion extends Question {
-  constructor(id, text, options, correctAnswers) {
+  constructor(
+    id: number,
+    text: string,
+    options: string[],
+    correctAnswers: string[]
+  ) {
     super(id, text, options, correctAnswers);
-    this._correctAnswers = Array.isArray(correctAnswers)
+    this._correctAnswer = Array.isArray(correctAnswers)
       ? correctAnswers
       : [correctAnswers];
   }
 
-  isCorrect(userAnswers) {
+  isCorrect(userAnswers: string[]) {
     return (
-      userAnswers.length === this._correctAnswers.length &&
-      userAnswers.every((answer) => this._correctAnswers.includes(answer))
+      userAnswers.length === this._correctAnswer.length &&
+      userAnswers.every((answer) => this._correctAnswer.includes(answer))
     );
   }
 
@@ -20,6 +25,13 @@ export default class MultipleChoiceQuestion extends Question {
     const questionElement = createQuestionElement(this._id, this._text);
     const optionsContainer = createOptionsContainer();
 
+    this.createOptions(optionsContainer);
+
+    questionElement.appendChild(optionsContainer);
+    return questionElement;
+  }
+
+  private createOptions(optionsContainer: HTMLDivElement) {
     this._options.forEach((option, index) => {
       const optionDiv = document.createElement("div");
       optionDiv.className = "option";
@@ -46,8 +58,7 @@ export default class MultipleChoiceQuestion extends Question {
         const event = new CustomEvent("answerSelected", {
           detail: {
             questionId: this._id,
-            answers: selectedAnswers,
-            questionType: "multiple",
+            answer: selectedAnswers,
           },
         });
         document.dispatchEvent(event);
@@ -57,20 +68,16 @@ export default class MultipleChoiceQuestion extends Question {
       optionDiv.appendChild(label);
       optionsContainer.appendChild(optionDiv);
     });
-
-    questionElement.appendChild(optionsContainer);
-    return questionElement;
   }
 
   getSelectedAnswers() {
-    const selectedInputs = document.querySelectorAll(
-      `input[name="question_${this._id}"]:checked`
-    );
+    const selectedInputs: NodeListOf<HTMLInputElement> =
+      document.querySelectorAll(`input[name="question_${this._id}"]:checked`);
     return Array.from(selectedInputs).map((input) => input.value);
   }
 
   clearSelection() {
-    const inputs = document.querySelectorAll(
+    const inputs: NodeListOf<HTMLInputElement> = document.querySelectorAll(
       `input[name="question_${this._id}"]`
     );
     inputs.forEach((input) => {
@@ -86,13 +93,13 @@ export default class MultipleChoiceQuestion extends Question {
     }
   }
 
-  setSelectedAnswers(answers) {
+  setSelectedAnswers(answers: string[]) {
     if (!Array.isArray(answers)) {
       return;
     }
 
     answers.forEach((answer) => {
-      const input = document.querySelector(
+      const input: HTMLInputElement | null = document.querySelector(
         `input[name="question_${this._id}"][value="${answer}"]`
       );
       if (input) {

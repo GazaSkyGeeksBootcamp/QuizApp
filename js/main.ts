@@ -2,6 +2,7 @@ import Storage from "./Storage.js";
 import Quiz from "./Quiz.js";
 import SingleChoiceQuestion from "./models/SingleChoiceQuestion.js";
 import MultipleChoiceQuestion from "./models/MultipleChoiceQuestion.js";
+import { Result, UserAnswers } from "./types.js";
 
 const questionsContainer = document.getElementById("questions-container");
 const resetBtn = document.getElementById("reset-btn");
@@ -10,7 +11,7 @@ const resultsContainer = document.getElementById("results-container");
 const scoreText = document.getElementById("score-text");
 const passFailText = document.getElementById("pass-fail-text");
 
-const storage = new Storage("quizApp");
+const storage = new Storage<UserAnswers>("quizApp");
 const quiz = new Quiz(storage);
 
 function initializeApp() {
@@ -123,26 +124,23 @@ function setupQuestions() {
 function renderQuestions() {
   quiz.questions.forEach((question) => {
     const questionElement = question.render();
-    questionsContainer.appendChild(questionElement);
+    questionsContainer?.appendChild(questionElement);
   });
 }
 
 function setupEventListeners() {
   document.addEventListener("answerSelected", handleAnswerSelection);
 
-  resetBtn.addEventListener("click", handleReset);
+  resetBtn?.addEventListener("click", handleReset);
 
-  submitBtn.addEventListener("click", handleSubmit);
+  submitBtn?.addEventListener("click", handleSubmit);
 }
 
-function handleAnswerSelection(event) {
-  const { questionId, answer, answers, questionType } = event.detail;
-
-  if (questionType === "single") {
-    quiz.setAnswer(questionId, answer);
-  } else if (questionType === "multiple") {
-    quiz.setAnswer(questionId, answers);
-  }
+function handleAnswerSelection(event: Event) {
+  const { questionId, answer } = (
+    event as CustomEvent<{ questionId: number; answer: string | string[] }>
+  ).detail;
+  quiz.setAnswer(questionId, answer);
 }
 
 function handleReset() {
@@ -154,29 +152,23 @@ function handleSubmit() {
   displayResults(results);
 }
 
-function handleNewQuiz() {
-  storage.clear();
-  quiz.resetAnswers();
-
-  resultsContainer.classList.add("hidden");
-  questionsContainer.classList.remove("hidden");
-
-  renderQuestions();
-}
-
-function displayResults(results) {
+function displayResults(results: Result) {
   const { correctAnswers, totalQuestions, percentage, passed } = results;
 
-  scoreText.textContent = `You scored ${correctAnswers} out of ${totalQuestions} (${percentage}%)`;
+  if (scoreText) {
+    scoreText.textContent = `You scored ${correctAnswers} out of ${totalQuestions} (${percentage}%)`;
+  }
 
-  passFailText.textContent = passed
-    ? "🎉 Congratulations! You Passed!"
-    : "😔 Sorry, you did not pass.";
-  passFailText.className = `pass-fail-text ${passed ? "passed" : "failed"}`;
+  if (passFailText) {
+    passFailText.textContent = passed
+      ? "🎉 Congratulations! You Passed!"
+      : "😔 Sorry, you did not pass.";
+    passFailText.className = `pass-fail-text ${passed ? "passed" : "failed"}`;
+  }
 
-  questionsContainer.classList.add("hidden");
-  resultsContainer.classList.remove("hidden");
-  resultsContainer.classList.add("fade-in");
+  questionsContainer?.classList.add("hidden");
+  resultsContainer?.classList.remove("hidden");
+  resultsContainer?.classList.add("fade-in");
 }
 
 document.addEventListener("DOMContentLoaded", initializeApp);

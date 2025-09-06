@@ -2,18 +2,32 @@ import { createQuestionElement, createOptionsContainer } from "../utils.js";
 import Question from "./Question.js";
 
 export default class SingleChoiceQuestion extends Question {
-  constructor(id, text, options, correctAnswer) {
+  constructor(
+    id: number,
+    text: string,
+    options: string[],
+    correctAnswer: string
+  ) {
     super(id, text, options, correctAnswer);
   }
 
-  isCorrect(userAnswer) {
+  isCorrect(userAnswer: string) {
     return userAnswer === this._correctAnswer;
   }
 
-  render() {
+  render(): HTMLDivElement {
     const questionElement = createQuestionElement(this._id, this._text);
     const optionsContainer = createOptionsContainer();
 
+    this.createOptions(questionElement, optionsContainer);
+
+    questionElement.appendChild(optionsContainer);
+    return questionElement;
+  }
+  private createOptions(
+    questionElement: HTMLDivElement,
+    optionsContainer: HTMLDivElement
+  ) {
     this._options.forEach((option, index) => {
       const optionDiv = document.createElement("div");
       optionDiv.className = "option";
@@ -38,7 +52,6 @@ export default class SingleChoiceQuestion extends Question {
           detail: {
             questionId: this._id,
             answer: option,
-            questionType: "single",
           },
         });
         document.dispatchEvent(event);
@@ -48,13 +61,10 @@ export default class SingleChoiceQuestion extends Question {
       optionDiv.appendChild(label);
       optionsContainer.appendChild(optionDiv);
     });
-
-    questionElement.appendChild(optionsContainer);
-    return questionElement;
   }
 
   clearSelection() {
-    const inputs = document.querySelectorAll(
+    const inputs: NodeListOf<HTMLInputElement> = document.querySelectorAll(
       `input[name="question_${this._id}"]`
     );
     inputs.forEach((input) => {
@@ -70,13 +80,12 @@ export default class SingleChoiceQuestion extends Question {
     }
   }
 
-  setSelectedAnswer(answer) {
-    const input = document.querySelector(
+  setSelectedAnswer(answer: string) {
+    const input: HTMLInputElement | null = document.querySelector(
       `input[name="question_${this._id}"][value="${answer}"]`
     );
     if (input) {
       input.checked = true;
-      input.dispatchEvent(new Event("change"));
     }
   }
 }

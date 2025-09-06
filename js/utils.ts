@@ -1,7 +1,10 @@
-export function createQuestionElement(id, text) {
+export function createQuestionElement(
+  id: number,
+  text: string
+): HTMLDivElement {
   const questionDiv = document.createElement("div");
   questionDiv.classList.add("fade-in", "question");
-  questionDiv.setAttribute("data-question-id", id);
+  questionDiv.setAttribute("data-question-id", String(id));
 
   const counter = document.createElement("div");
   counter.className = "question-counter";
@@ -16,7 +19,7 @@ export function createQuestionElement(id, text) {
   return questionDiv;
 }
 
-export function createOptionsContainer() {
+export function createOptionsContainer(): HTMLDivElement {
   const optionsDiv = document.createElement("div");
   optionsDiv.className = "options";
   return optionsDiv;
